@@ -1,0 +1,139 @@
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { SceneType } from './types';
+import Sparkles from './components/Sparkles';
+import { 
+  OpeningScene, 
+  CalendarScene, 
+  CakeScene, 
+  TimelineScene, 
+  PandaScene, 
+  DiaryScene, 
+  FinalScene 
+} from './components/Scenes';
+
+const App: React.FC = () => {
+  const [currentScene, setCurrentScene] = useState<SceneType>(SceneType.OPENING);
+  const [isStarted, setIsStarted] = useState(false);
+
+  const nextScene = useCallback(() => {
+    setCurrentScene((prev) => {
+      const order = [
+        SceneType.OPENING,
+        SceneType.CALENDAR,
+        SceneType.CAKE,
+        SceneType.TIMELINE,
+        SceneType.PANDA,
+        SceneType.DIARY,
+        SceneType.FINAL
+      ];
+      const currentIndex = order.indexOf(prev);
+      if (currentIndex === order.length - 1) return prev; // Stay on final
+      return order[currentIndex + 1];
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isStarted) return;
+
+    let timeout: number;
+    const durations: Record<SceneType, number> = {
+      [SceneType.OPENING]: 5000,
+      [SceneType.CALENDAR]: 6000,
+      [SceneType.CAKE]: 11000,
+      [SceneType.TIMELINE]: 30000, // roadmap discovery
+      [SceneType.PANDA]: 7000,
+      [SceneType.DIARY]: 22000, // Plenty of time for the heart-winning letter
+      [SceneType.FINAL]: 1000000,
+      [SceneType.MEMORIES]: 0
+    };
+
+    timeout = window.setTimeout(nextScene, durations[currentScene]);
+
+    return () => clearTimeout(timeout);
+  }, [currentScene, isStarted, nextScene]);
+
+  if (!isStarted) {
+    return (
+      <div className="h-screen w-screen bg-gradient-to-br from-[#0a0a1a] via-[#1a0a2e] to-[#2e0a1a] flex flex-col items-center justify-center text-white px-10 text-center overflow-hidden relative">
+        <Sparkles />
+        
+        {/* Premium Floating Elements */}
+        <div className="absolute top-10 left-10 text-6xl animate-pulse opacity-20">✨</div>
+        <div className="absolute bottom-20 right-10 text-6xl animate-bounce opacity-20">💖</div>
+        
+        <div className="relative z-10 space-y-12 animate-in fade-in zoom-in duration-1500">
+            <div className="relative inline-block px-8 py-4">
+                <h1 className="text-8xl font-black drop-shadow-[0_20px_50px_rgba(255,105,180,0.5)] font-elegant text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-purple-300 to-indigo-300 leading-tight">
+                    For My<br/>Forever
+                </h1>
+                <div className="absolute -inset-10 bg-pink-500/10 blur-[80px] rounded-full -z-10 animate-pulse" />
+            </div>
+            
+            <p className="text-3xl text-pink-100/80 max-w-sm mx-auto leading-relaxed font-dancing italic drop-shadow-lg">
+                9 magical years of us.<br/>A lifetime yet to write.
+            </p>
+            
+            <button 
+                onClick={() => setIsStarted(true)}
+                className="group relative bg-white/5 backdrop-blur-3xl border-2 border-white/20 px-20 py-8 rounded-[40px] text-4xl font-black transition-all active:scale-90 hover:bg-white/10 hover:shadow-[0_0_80px_rgba(255,182,255,0.7)] overflow-hidden font-elegant"
+            >
+                <span className="relative z-10 flex items-center gap-4 text-glow-pink">
+                    Enter Our Magic 💖
+                </span>
+                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-pink-500/40 via-purple-500/40 to-indigo-500/40 opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-xl" />
+            </button>
+            
+            <p className="text-white/30 text-[10px] tracking-[0.8em] uppercase font-black pt-8">
+                Created Exclusively For You
+            </p>
+        </div>
+        
+        {/* Background Gradients */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] bg-gradient-radial from-pink-500/5 to-transparent -z-10 animate-pulse" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-screen w-screen overflow-hidden bg-[#0a0a1a] relative flex items-center justify-center">
+      <Sparkles />
+      
+      {/* Cinematic Glow Layers */}
+      <div className="absolute inset-0 bg-gradient-to-tr from-pink-900/10 via-transparent to-purple-900/10 pointer-events-none" />
+      <div className="absolute top-[-30%] left-[-30%] w-[80%] h-[80%] bg-pink-500/20 blur-[200px] rounded-full animate-[pulse_5s_infinite]" />
+      <div className="absolute bottom-[-30%] right-[-30%] w-[80%] h-[80%] bg-purple-500/20 blur-[200px] rounded-full animate-[pulse_7s_infinite]" />
+
+      <div className="relative w-full h-full max-w-xl flex flex-col items-center justify-center z-10 px-10">
+        <div className="w-full h-full flex flex-col items-center justify-center transition-all duration-1500 ease-in-out">
+            {currentScene === SceneType.OPENING && <OpeningScene />}
+            {currentScene === SceneType.CALENDAR && <CalendarScene />}
+            {currentScene === SceneType.CAKE && <CakeScene />}
+            {currentScene === SceneType.TIMELINE && <TimelineScene />}
+            {currentScene === SceneType.PANDA && <PandaScene />}
+            {currentScene === SceneType.DIARY && <DiaryScene />}
+            {currentScene === SceneType.FINAL && <FinalScene />}
+        </div>
+      </div>
+
+      {/* Modern Video-style Progress Rail */}
+      {currentScene !== SceneType.FINAL && (
+        <div className="absolute bottom-12 left-0 w-full flex flex-col items-center gap-4 px-12">
+            <div className="w-full h-[1px] bg-white/10 relative overflow-hidden">
+                <div className="absolute top-0 left-0 h-full bg-gradient-to-r from-pink-500 to-purple-500 animate-[progress_30s_linear]" />
+            </div>
+            <div className="text-[9px] text-white/40 uppercase tracking-[0.6em] font-black italic">Infinity Experience Unfolding</div>
+        </div>
+      )}
+      
+      <style>{`
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default App;
